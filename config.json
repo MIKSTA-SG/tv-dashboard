@@ -4,10 +4,7 @@
 
   "people": [
     { "id": "family", "name": "Family" },
-    { "id": "alex",   "name": "Alex" },
-    { "id": "sam",    "name": "Sam" },
-    { "id": "maya",   "name": "Maya" },
-    { "id": "leo",    "name": "Leo" }
+    { "id": "Mik",   "name": "Mik" },
   ],
 
   "calendars": [
@@ -18,9 +15,9 @@
       "default": "family"
     },
     {
-      "id": "sam.example@gmail.com",
-      "note": "Sam's own calendar: everything in it belongs to Sam.",
-      "owner": "sam"
+      "id": "mickcar@gmail.com",
+      "note": "Mik's own calendar: everything in it belongs to Sam.",
+      "owner": "Mik"
     }
   ],
 
