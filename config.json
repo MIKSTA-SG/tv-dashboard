@@ -9,7 +9,7 @@
 
   "calendars": [
     {
-      "id": "REPLACE_WITH_FAMILY_CALENDAR_ID@group.calendar.google.com",
+      "id": "family06378245240328710678@group.calendar.google.com",
       "note": "Shared family calendar. Events are assigned by their Google colour; no colour = Family.",
       "byColor": { "7": "alex", "5": "sam", "3": "maya", "11": "leo" },
       "default": "family"
