@@ -1,0 +1,43 @@
+{
+  "timezone": "Asia/Singapore",
+  "location": { "city": "Singapore", "country": "SG", "lat": 1.3521, "lng": 103.8198 },
+
+  "people": [
+    { "id": "family", "name": "Family" },
+    { "id": "alex",   "name": "Alex" },
+    { "id": "sam",    "name": "Sam" },
+    { "id": "maya",   "name": "Maya" },
+    { "id": "leo",    "name": "Leo" }
+  ],
+
+  "calendars": [
+    {
+      "id": "REPLACE_WITH_FAMILY_CALENDAR_ID@group.calendar.google.com",
+      "note": "Shared family calendar. Events are assigned by their Google colour; no colour = Family.",
+      "byColor": { "7": "alex", "5": "sam", "3": "maya", "11": "leo" },
+      "default": "family"
+    },
+    {
+      "id": "sam.example@gmail.com",
+      "note": "Sam's own calendar: everything in it belongs to Sam.",
+      "owner": "sam"
+    }
+  ],
+
+  "placeKeywords": {
+    "home":   ["wfh", "work from home", "home"],
+    "office": ["office", "in office"],
+    "school": ["school"],
+    "away":   ["vacation", "holiday", "trip", "travel", "leave", "flight"]
+  },
+  "fullDayHours": 6,
+
+  "stocks": ["AAPL", "MSFT", "NVDA", "SPY", "QQQ", "D05.SI"],
+  "topics": {
+    "Top": "Singapore",
+    "Tech": "technology",
+    "Markets": "stock market Asia",
+    "Singapore": "Singapore news",
+    "Football": "football"
+  }
+}
