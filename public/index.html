@@ -782,16 +782,16 @@ body.stale::after{content:'Offline · showing last data';position:fixed;right:18
     LEV={};LPL={};var cal=j.calendar||{};
     (cal.events||[]).forEach(function(e){
       var s=new Date(e.s),en=new Date(e.e),k=dkey(s);
-      var ev={p:e.p,t:e.t,s:e.allDay?0:hrs(e.s),e:e.allDay?24:(dkey(en)===k?hrs(e.e):24)};
+      var ev={p:pers(e.p)?e.p:'family',t:e.t,s:e.allDay?0:hrs(e.s),e:e.allDay?24:(dkey(en)===k?hrs(e.e):24)};
       if(/school/i.test(e.t)){ev.r=1;ev.loc='school'}
       if(/\b(run|football|soccer|swim|park|hike|cycle|golf|tennis|bbq|picnic|beach|playground)/i.test(e.t))ev.out=1;
       (LEV[k]=LEV[k]||[]).push(ev);
     });
     var trips=[];
     (cal.places||[]).forEach(function(pl){
-      if(pl.place==='away'){trips.push({from:pl.from,to:pl.to,who:[pl.p],label:pl.label});return}
+      if(pl.place==='away'){if(pers(pl.p))trips.push({from:pl.from,to:pl.to,who:[pl.p],label:pl.label});return}
       for(var d=parseKey(pl.from),end=parseKey(pl.to),n=0;d<=end&&n<60;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1),n++){
-        var k=dkey(d);LPL[pl.p+'|'+k]=pl.place;
+        var k=dkey(d);if(pers(pl.p))LPL[pl.p+'|'+k]=pl.place;
       }
     });
     // merge identical trips so a shared holiday becomes one bar
@@ -801,6 +801,12 @@ body.stale::after{content:'Offline · showing last data';position:fixed;right:18
     TRIPS.forEach(function(t){if(t.who.length>=nonFam)t.who='all'});
   }
   function applyLive(j){
+    if(j.people&&j.people.length){
+      var pal=['#2dd4bf','#f5b942','#b79cff','#ff7a90','#a3e635','#f472b6','#38bdf8','#fb923c'],ci=0;
+      P=j.people.map(function(q){return {id:q.id,name:q.name,color:q.id==='family'?'#cdd6f4':pal[(ci++)%pal.length]}});
+      if(!P.some(function(q){return q.id==='family'}))P.unshift({id:'family',name:'Family',color:'#cdd6f4'});
+      TASKS=[];
+    }
     LIVE=j;liveMap(j);EV=(LEV[dkey(new Date())]||[]).slice();
     if(j.weather&&j.weather.hourly&&j.weather.hourly.length>=23){WX=j.weather.hourly.slice(7,23)}
     if(j.weather&&j.weather.daily&&j.weather.daily.length){FC=j.weather.daily}
