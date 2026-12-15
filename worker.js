@@ -116,18 +116,30 @@ async function loadWeather() {
 const decode = (s) => s.replace(/<!\[CDATA\[|\]\]>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 async function loadNews() {
   const out = {};
+  const UA = { "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36", accept: "application/rss+xml, application/xml, text/xml, */*" };
+  const parse = (x) => [...x.matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0, 6).map((m) => {
+    const raw = decode((m[1].match(/<title>([\s\S]*?)<\/title>/) || [])[1] || "");
+    const i = raw.lastIndexOf(" - ");
+    const src = decode((m[1].match(/<source[^>]*>([\s\S]*?)<\/source>/) || [])[1] || "");
+    const pub = (m[1].match(/<pubDate>(.*?)<\/pubDate>/) || [])[1];
+    const mins = pub ? Math.max(1, Math.round((Date.now() - new Date(pub)) / 60000)) : null;
+    const ago = mins == null ? "" : mins < 60 ? mins + "m ago" : mins < 1440 ? Math.round(mins / 60) + "h ago" : Math.round(mins / 1440) + "d ago";
+    return [i > 0 ? raw.slice(0, i) : raw, src || (i > 0 ? raw.slice(i + 3) : ""), ago];
+  }).filter((r) => r[0]);
+  const feeds = (q) => [
+    `https://news.google.com/rss/search?q=${encodeURIComponent(q + " when:1d")}&hl=en-SG&gl=SG&ceid=SG:en`,
+    `https://www.bing.com/news/search?q=${encodeURIComponent(q)}&format=rss&setmkt=en-SG`,
+  ];
   await Promise.all(Object.entries(CONFIG.topics).map(async ([name, q]) => {
-    try {
-      const x = await (await fetch(`https://news.google.com/rss/search?q=${encodeURIComponent(q + " when:1d")}&hl=en-SG&gl=SG&ceid=SG:en`)).text();
-      out[name] = [...x.matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0, 6).map((m) => {
-        const raw = decode((m[1].match(/<title>([\s\S]*?)<\/title>/) || [])[1] || "");
-        const i = raw.lastIndexOf(" - ");
-        const pub = (m[1].match(/<pubDate>(.*?)<\/pubDate>/) || [])[1];
-        const mins = pub ? Math.max(1, Math.round((Date.now() - new Date(pub)) / 60000)) : null;
-        const ago = mins == null ? "" : mins < 60 ? mins + "m ago" : Math.round(mins / 60) + "h ago";
-        return [i > 0 ? raw.slice(0, i) : raw, i > 0 ? raw.slice(i + 3) : "", ago];
-      });
-    } catch { out[name] = []; }
+    out[name] = [];
+    for (const url of feeds(q)) {
+      try {
+        const r = await fetch(url, { headers: UA });
+        if (!r.ok) continue;
+        const items = parse(await r.text());
+        if (items.length) { out[name] = items; break; }
+      } catch {}
+    }
   }));
   return out;
 }
@@ -149,7 +161,7 @@ async function dashboard(env) {
   const [cal, wx, news, stocks] = await Promise.all([
     cached("cal", 120, () => loadCalendar(env)),
     cached("wx", 900, loadWeather),
-    cached("news", 900, loadNews),
+    cached("news2", 900, loadNews),
     cached("stocks", 300, () => loadStocks(env)),
   ]);
   return {
