@@ -70,7 +70,7 @@ async function loadCalendar(env, days = 42) {
       fields: "items(id,summary,start,end,colorId,visibility,transparency,status)",
     });
     const r = await fetch(url, { headers: { authorization: "Bearer " + token } });
-    if (!r.ok) { errors.push({ calendar: cal.id, status: r.status }); return; }
+    if (!r.ok) { let why = ""; try { const j = await r.json(); why = (j.error && (j.error.message || j.error.status)) || ""; } catch {} errors.push({ calendar: cal.id, status: r.status, why: String(why).slice(0, 200) }); return; }
     const { items = [] } = await r.json();
     for (const it of items) {
       if (it.status === "cancelled") continue;
@@ -159,7 +159,7 @@ async function loadStocks(env) {
 // ---------- API ----------
 async function dashboard(env) {
   const [cal, wx, news, stocks] = await Promise.all([
-    cached("cal", 120, () => loadCalendar(env)),
+    cached("cal2", 60, () => loadCalendar(env)),
     cached("wx", 900, loadWeather),
     cached("news2", 900, loadNews),
     cached("stocks", 300, () => loadStocks(env)),
