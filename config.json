@@ -4,7 +4,7 @@
 
   "people": [
     { "id": "family", "name": "Family" },
-    { "id": "Mik",   "name": "Mik" },
+    { "id": "Mik",   "name": "Mik" }
   ],
 
   "calendars": [
